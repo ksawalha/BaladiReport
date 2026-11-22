@@ -112,6 +112,10 @@ nav a{
     width: 40px;
 }
 
+#sidenav #signup-link{
+    color: var(--color-secondary)
+}
+
 #hero{
     padding: 30px;
     border-bottom: #C4C9CD solid 2px;
@@ -302,6 +306,7 @@ footer{
     border: #C4C9CD solid 1px;
     border-radius: 8px;
     width: 100%;
+    background-color: #ffffff;
 }
 
 .resolveditem img{
