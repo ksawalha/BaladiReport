@@ -4,22 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
-    <script src="js/script.js"></script>
+    <script src="js/script.js" defer></script>
     <title>BaladiReport - Home</title>
 </head>
 <body>
     <header>
-        <img src="" alt="BaladiReport" class="logo">
-        <p class="title">BaladiReport</p>
+        <a href="index.html" class="logo-container">
+            <img src="./media/logo.svg" alt="BaladiReport" class="logoimg">
+            <p class="appTitle">Baladi<span>Reports</span></p>
+        </a>
         <nav>
-            
+            <a href="signin.html">Sign In</a>
+            <a href="signup.html" id="signup-link">Sign Up</a>
         </nav>
+        <nav id="mobilenav">
+            <img onclick="openSideNav()" src="./media/menu.svg" alt="Menu Icon">
+        </nav>
+        <div id="sidenav">
+            <img onclick="closeSideNav()" src="./media/x.svg">
+            <a href="signin.html">Sign In</a>
+            <a href="signup.html" id="signup-link">Sign Up</a>
+        </div>
     </header>
     <main>
-
+        <section id="hero">
+            <div class="hero-text">
+                <h1>Report a city problem.</br>Track it until it is fixed.</h1>
+                <p>BaladiReports connects citizens with their municipality. Submit a report in under two minutes and follow its progress online.</p>
+                <a href="signin.html">Get Started</a>
+            </div>
+            <div class="hero-visual">
+                <img src="./media/hero.jpg" alt="Hero Image">
+            </div>
+        </section>
+        <section id="howitworks">
+            <h1>How it works</h1>
+            <div class="howitworkscards">
+                <div class="howitworkscard">
+                    <div id="cardTitle">
+                        <img src="./media/user-plus.svg">
+                        <h3>1. Sign Up</h3>
+                    </div>
+                    <p>Create a free citizen account</p>
+                </div>
+                <div class="howitworkscard">
+                    <div id="cardTitle">
+                        <img src="./media/flag.svg">
+                        <h3>2. Report</h3>
+                    </div>
+                    <p>Choose a category, add location and photo</p>
+                </div>
+                <div class="howitworkscard">
+                    <div id="cardTitle">
+                        <img src="./media/info.svg">
+                        <h3>3. Track</h3>
+                    </div>
+                    <p>See the status and the municipality response</p>
+                </div>
+            </div>
+        </section>
+        <section>
+            
+        </section>
     </main>
-    <footer>
 
+    <footer>
+        <p>&copy 2026 BaladiReports</p>
     </footer>
 </body>
 </html>
