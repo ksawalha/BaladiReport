@@ -21,10 +21,61 @@
     #mobilenav{
         display: flex;
     }
+    #hero{
+        flex-direction: column;
+        gap: 20px;
+    }
+    #hero a{
+        margin-bottom: 20px;
+    }
+    #hero h1{
+        font-size: 32px;
+    }
+    #hero p{
+        font-size: 16px;
+    }
+    .howitworkscards{
+        flex-direction: column;
+
+    }
+    #recentlyresolvedlist{
+        flex-direction: column;
+    }
+    #statistics{
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    #issuelist{
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    .resolveditem{
+        flex-direction: row !important;
+        align-items: center;
+    }
+    .resolveditem img{
+        width: 150px !important;
+        height: 150px !important;
+        object-fit: cover;
+        border-radius: 8px;
+        margin: 10px;
+        box-sizing: border-box;
+    }
+    #invitation h1{
+        font-size: 32px;
+        text-align: center;
+    }
+    #invitation p{
+        display: none;
+    }
+
 }
 
 body{
     background-color: #ffffff;
+    width: 100%;
 }
 
 header{
@@ -121,18 +172,23 @@ nav a{
     border-bottom: #C4C9CD solid 2px;
     display: flex;
     justify-content: space-between;
+    align-items: stretch;
+    gap: 20px;
 }
 
 .hero-text{
-    width: 50%;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 20px;
+    flex: 2;
+}
+
+.hero-visual{
+    flex: 2;
 }
 
 .hero-text h1{
-    width: 90%;
     font-size: 55px;
 }
 
@@ -141,14 +197,13 @@ nav a{
 }
 
 .hero-text p{
-    width: 90%;
     margin-top: 10px;
     margin-bottom: 10px;
     font-size: large;
 }
 
-.hero-visual{
-    width: 50%;
+.hero-text a{
+    width: 150px !important;
 }
 
 .hero-visual img{
@@ -164,7 +219,8 @@ nav a{
     padding: 15px 50px 15px 50px;
     font-size: medium;
     border-radius: 8px;
-    width: max-content;
+    width: auto;
+    text-align: center;
     text-decoration: none;
 }
 
@@ -201,6 +257,7 @@ footer{
     border-radius: 8px;
     background-color: #F3F4F5;
     width: 100%;
+    box-sizing: border-box;
 }
 
 .howitworkscard:hover{
@@ -357,7 +414,7 @@ footer{
 #invitation a{
     text-decoration: none;
     margin-top: 10px;
-    width: 10%;
+    width: 100px;
     text-align: center;
 }
 
