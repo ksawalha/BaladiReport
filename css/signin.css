@@ -1,0 +1,12 @@
+.secondarysignup{
+    color: var(--color-primary);
+    background-color: #ffffff;
+    border-radius: 6px;
+    border: var(--color-primary) solid 1px;
+    padding: 10px 40px 10px 40px;
+    display: block;
+    width: max-content;
+    margin-top: 10px;
+    text-decoration: none;
+}
+

@@ -21,61 +21,38 @@
     #mobilenav{
         display: flex;
     }
-    #hero{
-        flex-direction: column;
-        gap: 20px;
-    }
-    #hero a{
-        margin-bottom: 20px;
-    }
-    #hero h1{
-        font-size: 32px;
-    }
-    #hero p{
-        font-size: 16px;
-    }
     .howitworkscards{
         flex-direction: column;
 
     }
-    #recentlyresolvedlist{
+    #formsection{
         flex-direction: column;
-    }
-    #statistics{
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr);
         gap: 20px;
-    }
-    #issuelist{
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-    }
-    .resolveditem{
-        flex-direction: row !important;
-        align-items: center;
-    }
-    .resolveditem img{
-        width: 150px !important;
-        height: 150px !important;
-        object-fit: cover;
-        border-radius: 8px;
-        margin: 10px;
-        box-sizing: border-box;
-    }
-    #invitation h1{
-        font-size: 32px;
-        text-align: center;
-    }
-    #invitation p{
-        display: none;
     }
 
+    .formcontainer{
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    .signupdisplay{
+        width: 100% !important;
+        box-sizing: border-box;
+    }
 }
 
 body{
     background-color: #ffffff;
     width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 header{
@@ -167,63 +144,6 @@ nav a{
     color: var(--color-secondary)
 }
 
-#hero{
-    padding: 30px;
-    border-bottom: #C4C9CD solid 2px;
-    display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    gap: 20px;
-}
-
-.hero-text{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 20px;
-    flex: 2;
-}
-
-.hero-visual{
-    flex: 2;
-}
-
-.hero-text h1{
-    font-size: 55px;
-}
-
-.hero-text h1 span{
-    color: var(--color-primary);
-}
-
-.hero-text p{
-    margin-top: 10px;
-    margin-bottom: 10px;
-    font-size: large;
-}
-
-.hero-text a{
-    width: 150px !important;
-}
-
-.hero-visual img{
-    width: 100%;
-    height: 100%;
-    border-radius: 8px;
-    object-fit: cover; /*image fit inide the img object block*/
-}
-
-#hero a{
-    color: #ffffff;
-    background-color: var(--color-secondary);
-    padding: 15px 50px 15px 50px;
-    font-size: medium;
-    border-radius: 8px;
-    width: auto;
-    text-align: center;
-    text-decoration: none;
-}
-
 footer{
     border-top: #C4C9CD solid 2px;
     background-color: #F3F4F5;
@@ -233,16 +153,6 @@ footer{
 #cardTitle{
     display: flex;
     gap: 10px;
-}
-
-#howitworks{
-    display: flex;
-    flex-direction: column;
-    padding: 30px;
-}
-
-#howitworks h1{
-    text-align: center;
 }
 
 .howitworkscards{
@@ -271,153 +181,240 @@ footer{
     margin-top: 5px;
 }
 
-#statistics{
-    border-top: #C4C9CD solid 2px;
+/*Signup Screen*/
+.signuploginhead{
     background-color: #F3F4F5;
-    padding: 30px;
-    display: flex;
-    justify-content: space-evenly;
-}
-
-.statisticCard{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.statisticCard p{
-    color: #797f85;
-}
-
-.statisticCard h1{
-    color: var(--color-primary);
-}
-
-#issuetypes{
-    border-top: #C4C9CD solid 2px;
-    padding: 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-#issuetypes h1{
     text-align: center;
+    padding: 30px;
 }
 
-#issuelist{
+.signuploginhead p{
+    color: #8A9096;
+}
+
+#formsection{
     display: flex;
     justify-content: space-evenly;
-    gap: 20px;
+    align-items: flex-start;
+    flex: 1;
+    padding: 30px;
 }
 
-.issuetype{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+.formcontainer{
+    padding: 30px;
+    border-radius: 10px;
     border: #C4C9CD solid 1px;
-    border-radius: 8px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-left: 20;
-    padding-right: 20;
-    width: 100%;
+    width: 40%;
+    height: min-content;
 }
 
-.issuetype:hover{
-    transform: translateY(-2px);
-    box-shadow: 1px 2px 15px #C4C9CD;
-}
-
-.issuetype img{
-    width: 30px;
-}
-
-.issuetype p{
+form{
+    display:flex;
+    flex-direction: column;
+    gap: 5px;
     font-size: 14px;
-    color: var(--color-secondary);
 }
 
-#recentlyresolved{
-    border-top: #C4C9CD solid 2px;
-    padding: 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    background-color: #F3F4F5;
-}
-
-#recentlyresolved h1{
-    text-align: center;
-}
-
-#recentlyresolvedlist{
-    display: flex;
-    justify-content: space-evenly;
-    gap: 20px;
-}
-
-.resolveditem{
-    display: flex;
-    flex-direction: column;
-    border: #C4C9CD solid 1px;
-    border-radius: 8px;
-    width: 100%;
+.inputField{
+    padding: 10px 10px 10px 10px;
+    border: #8A9096 solid 1px;
+    border-radius: 6px;
     background-color: #ffffff;
 }
 
-.resolveditem img{
-    width: 100%;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
+.form-error{
+    color: #b42318;
 }
 
-.resolveditem p{
-    color: #8A9096;
-}
-
-.resolveditem:hover{
-    transform: translateY(-2px);
-    box-shadow: 1px 2px 15px #C4C9CD;
-}
-
-
-.statusanddate{
+.form-actions{
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 10px;
-    padding-right: 5px;
-}
-
-.statusflag{
-    border: #C4C9CD solid 1px;
-    padding: 5px 10px 5px 10px;
-    border-radius: 30px;
-    color: var(--color-secondary)!important;
-}
-
-.resolveditemsubdev{
-    padding: 10px;
-    padding-bottom: 35px;
-}
-
-#invitation{
-    border-top: #C4C9CD solid 2px;
-    padding: 30px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background-color: #E1E4E6;
-}
-
-#invitation a{
-    text-decoration: none;
+    gap: 10px;
     margin-top: 10px;
-    width: 100px;
-    text-align: center;
 }
 
-#invitation p{
+.form-actions button{
+    flex: 1;
+}
+
+.form-actions .signupbutton{
+    cursor: pointer;
+}
+
+.signupbutton{
+    background-color: var(--color-secondary);
+    border: 0;
+    color: white;
+    text-align: center;
+    border-radius: 6px;
+    padding: 10px 5px 10px 5px;
+}
+
+.signupdisplay{
+    padding: 20px;
+    border-radius: 10px;
+    border: #C4C9CD solid 1px;
+    background-color: #F3F4F5;
+    height: max-content;
+    width: 25%;
+}
+
+.signupdisplay p{
     color: #8A9096;
+}
+
+.signupdisplay h4{
+    color: #1F2933;
+    font-weight: 400;
+}
+
+.signupdisplayelement{
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+}
+
+.signupdisplaylist{
+    margin-top: 20px;
+}
+
+.secondary-button{
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--color-secondary);
+    background-color: #ffffff;
+    border: #C4C9CD solid 1px;
+}
+
+.report-summary{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 25px 30px 0;
+}
+
+.report-summary-card{
+    padding: 20px;
+    border: #C4C9CD solid 1px;
+    border-radius: 8px;
+    background-color: #F3F4F5;
+}
+
+.report-summary-card p,
+.report-summary-card span{
+    color: #797f85;
+}
+
+.report-summary-card h2{
+    color: var(--color-primary);
+    margin-top: 8px;
+}
+
+.report-summary-card span{
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+}
+
+.report-filters{
+    display: flex;
+    gap: 10px;
+}
+
+.report-filters .inputField{
+    min-width: 170px;
+}
+
+.report-status{
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.status-pending{
+    color: #795800;
+    background-color: #fff3cd;
+}
+
+.status-progress{
+    color: #155e9b;
+    background-color: #e2f1ff;
+}
+
+.status-resolved{
+    color: #167443;
+    background-color: #e3f5e9;
+}
+
+.table-container{
+    width: 100%;
+    overflow-x: auto;
+    border: #C4C9CD solid 1px;
+    border-radius: 8px;
+}
+
+.reports-table{
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.reports-table th,
+.reports-table td{
+    padding: 14px 16px;
+    border-bottom: #E1E4E6 solid 1px;
+    white-space: nowrap;
+}
+
+.reports-table th{
+    background-color: #F3F4F5;
+}
+
+.reports-table tbody tr:hover{
+    background-color: #F8F9FA;
+}
+
+.reports-table .secondary-button{
+    padding: 6px 12px;
+}
+
+.visually-hidden{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media(max-width: 800px){
+    .report-summary{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px){
+    .report-summary{
+        padding: 20px;
+    }
+
+    .report-filters{
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .report-filters .inputField{
+        width: 100%;
+        box-sizing: border-box;
+    }
 }

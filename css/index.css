@@ -1,0 +1,265 @@
+#hero{
+    padding: 30px;
+    border-bottom: #C4C9CD solid 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 20px;
+}
+
+.hero-text{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    flex: 2;
+}
+
+.hero-visual{
+    flex: 2;
+}
+
+.hero-text h1{
+    font-size: 55px;
+}
+
+.hero-text h1 span{
+    color: var(--color-primary);
+}
+
+.hero-text p{
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: large;
+}
+
+.hero-text a{
+    width: 150px !important;
+}
+
+.hero-visual img{
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover; /*image fit inide the img object block*/
+}
+
+#hero a{
+    color: #ffffff;
+    background-color: var(--color-secondary);
+    padding: 15px 50px 15px 50px;
+    font-size: medium;
+    border-radius: 8px;
+    width: auto;
+    text-align: center;
+    text-decoration: none;
+}
+
+#howitworks{
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+}
+
+#howitworks h1{
+    text-align: center;
+}
+
+#statistics{
+    border-top: #C4C9CD solid 2px;
+    background-color: #F3F4F5;
+    padding: 30px;
+    display: flex;
+    justify-content: space-evenly;
+}
+
+.statisticCard{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.statisticCard p{
+    color: #797f85;
+}
+
+.statisticCard h1{
+    color: var(--color-primary);
+}
+
+#issuetypes{
+    border-top: #C4C9CD solid 2px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#issuetypes h1{
+    text-align: center;
+}
+
+#issuelist{
+    display: flex;
+    justify-content: space-evenly;
+    gap: 20px;
+}
+
+.issuetype{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: #C4C9CD solid 1px;
+    border-radius: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 20;
+    padding-right: 20;
+    width: 100%;
+}
+
+.issuetype:hover{
+    transform: translateY(-2px);
+    box-shadow: 1px 2px 15px #C4C9CD;
+}
+
+.issuetype img{
+    width: 30px;
+}
+
+.issuetype p{
+    font-size: 14px;
+    color: var(--color-secondary);
+}
+
+#recentlyresolved{
+    border-top: #C4C9CD solid 2px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background-color: #F3F4F5;
+}
+
+#recentlyresolved h1{
+    text-align: center;
+}
+
+#recentlyresolvedlist{
+    display: flex;
+    justify-content: space-evenly;
+    gap: 20px;
+}
+
+.resolveditem{
+    display: flex;
+    flex-direction: column;
+    border: #C4C9CD solid 1px;
+    border-radius: 8px;
+    width: 100%;
+    background-color: #ffffff;
+}
+
+.resolveditem img{
+    width: 100%;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+.resolveditem p{
+    color: #8A9096;
+}
+
+.resolveditem:hover{
+    transform: translateY(-2px);
+    box-shadow: 1px 2px 15px #C4C9CD;
+}
+
+.statusanddate{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    padding-right: 5px;
+}
+
+.statusflag{
+    border: #C4C9CD solid 1px;
+    padding: 5px 10px 5px 10px;
+    border-radius: 30px;
+    color: var(--color-secondary)!important;
+}
+
+.resolveditemsubdev{
+    padding: 10px;
+    padding-bottom: 35px;
+}
+
+#invitation{
+    border-top: #C4C9CD solid 2px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #E1E4E6;
+}
+
+#invitation a{
+    text-decoration: none;
+    margin-top: 10px;
+    width: 100px;
+    text-align: center;
+}
+
+#invitation p{
+    color: #8A9096;
+}
+
+@media(max-width: 650px){
+    #hero{
+        flex-direction: column;
+        gap: 20px;
+    }
+    #hero a{
+        margin-bottom: 20px;
+    }
+    #hero h1{
+        font-size: 32px;
+    }
+    #hero p{
+        font-size: 16px;
+    }
+    #recentlyresolvedlist{
+        flex-direction: column;
+    }
+    #statistics{
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    #issuelist{
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    .resolveditem{
+        flex-direction: row !important;
+        align-items: center;
+    }
+    .resolveditem img{
+        width: 150px !important;
+        height: 150px !important;
+        object-fit: cover;
+        border-radius: 8px;
+        margin: 10px;
+        box-sizing: border-box;
+    }
+    #invitation h1{
+        font-size: 32px;
+        text-align: center;
+    }
+    #invitation p{
+        display: none;
+    }
+}
+
