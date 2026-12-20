@@ -23,11 +23,17 @@ include 'connect.php';
         <nav>
             <?php
                 $isSignedIn = isset($_SESSION["user_id"]);
-                $username = htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8');
-                $isAdmin = ($_SESSION["role"] ?? '') === 'admin';
+                $username = '';
+                $isAdmin = false;
+                if($isSignedIn){
+                    $username = htmlspecialchars($_SESSION["username"], ENT_QUOTES, 'UTF-8');
+                    if($_SESSION["role"] === 'admin'){
+                        $isAdmin = true;
+                    }
+                }
 
                 if(!$isSignedIn){
-                    echo "<a href='signin.php'>Sign In</a> <a href='signup.php' id='signup-link'>Sign Up</a>";
+                    echo "<a href='signin.php'>Sign In</a> <a href='signup.php' class='signup-link'>Sign Up</a>";
                 } else {
                     echo "<span class='nav-greeting'>Hi, $username</span>";
                     echo "<a href='myreports.php'>My Reports</a>";
@@ -43,10 +49,10 @@ include 'connect.php';
             <img onclick="openSideNav()" src="./media/menu.svg" alt="Menu Icon">
         </nav>
         <div id="sidenav">
-            <img onclick="closeSideNav()" src="./media/x.svg">
+            <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
             <?php
                 if(!$isSignedIn){
-                    echo "<a href='signin.php'>Sign In</a> <a href='signup.php' id='signup-link'>Sign Up</a>";
+                    echo "<a href='signin.php'>Sign In</a> <a href='signup.php' class='signup-link'>Sign Up</a>";
                 } else {
                     echo "<span class='nav-greeting'>Hi, $username</span>";
                     echo "<a href='myreports.php'>My Reports</a>";
@@ -74,22 +80,22 @@ include 'connect.php';
             <h1>How it works</h1>
             <div class="howitworkscards">
                 <div class="howitworkscard">
-                    <div id="cardTitle">
-                        <img src="./media/user-plus.svg">
+                    <div class="card-title">
+                        <img src="./media/user-plus.svg" alt="">
                         <h3>1. Sign Up</h3>
                     </div>
                     <p>Create a free citizen account</p>
                 </div>
                 <div class="howitworkscard">
-                    <div id="cardTitle">
-                        <img src="./media/flag.svg">
+                    <div class="card-title">
+                        <img src="./media/flag.svg" alt="">
                         <h3>2. Report</h3>
                     </div>
                     <p>Choose a category, add location and photo</p>
                 </div>
                 <div class="howitworkscard">
-                    <div id="cardTitle">
-                        <img src="./media/info.svg">
+                    <div class="card-title">
+                        <img src="./media/info.svg" alt="">
                         <h3>3. Track</h3>
                     </div>
                     <p>See the status and the municipality response</p>
@@ -178,10 +184,11 @@ include 'connect.php';
                     if($result){
                         $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
                         foreach($rows as $row){
-                            $title = $row['title'];
-                            $location = $row['location'];
-                            $date = $row['created_at'];
-                            $photo = $row['image_url'];
+                            // htmlspecialchars makes the text safe to print (stops people injecting html or scripts)
+                            $title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8');
+                            $location = htmlspecialchars($row['location'], ENT_QUOTES, 'UTF-8');
+                            $date = htmlspecialchars($row['created_at'], ENT_QUOTES, 'UTF-8');
+                            $photo = htmlspecialchars($row['image_url'], ENT_QUOTES, 'UTF-8');
 
                             echo "<div class='resolveditem'>";
                             if(!empty($photo)){
@@ -209,14 +216,14 @@ include 'connect.php';
             echo "<section id='invitation'>
             <h1>Ready to make your city better?</h1>
             <p>Create a free account and send your first report today</p>
-            <a href='signup.php' id='signup-link'>Sign Up</a>
+            <a href='signup.php' class='signup-link'>Sign Up</a>
         </section>";
         } ?>
 
     </main>
 
     <footer>
-        <p>&copy 2026 BaladiReports</p>
+        <p>&copy; 2026 BaladiReports</p>
     </footer>
 </body>
 </html>

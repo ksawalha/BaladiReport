@@ -17,21 +17,26 @@ if (isset($_POST['submit'])) {
     if ($email === '' || $password === '') {
         $error = 'Please fill in all fields.';
     } else {
-        $escapedEmail = mysqli_real_escape_string($con, $email);
-        $statement = "SELECT user_id, password, full_name, role FROM baladireports.users WHERE email = '$escapedEmail' LIMIT 1";
+        $statement = "SELECT user_id, password, full_name, role FROM baladireports.users WHERE email = '$email' LIMIT 1";
         $result = mysqli_query($con, $statement);
-        $user = mysqli_fetch_assoc($result);
 
-        if (isset($user) && password_verify($password, $user['password'])) {
-            session_regenerate_id(true);
-            $_SESSION["user_id"] = $user["user_id"];
-            $_SESSION["username"] = $user["full_name"];
-            $_SESSION["role"] = $user["role"];
-            header('Location: index.php?login=success');
-            exit;
+        if (!$result) {
+            $error = 'Something went wrong. Please try again later.';
+        } else {
+            $user = mysqli_fetch_assoc($result);
+
+            if ($user && password_verify($password, $user['password'])) {
+                session_regenerate_id(true);
+                $_SESSION["user_id"] = $user["user_id"];
+                $_SESSION["username"] = $user["full_name"];
+                $_SESSION["role"] = $user["role"];
+                header('Location: index.php?login=success');
+                exit;
+            }
+
+            // same message for a wrong email or a wrong password, so we don't tell which one was wrong
+            $error = 'Invalid email or password.';
         }
-
-        $error = 'Invalid email or password.';
     }
 }
 ?>
@@ -54,16 +59,16 @@ if (isset($_POST['submit'])) {
         <nav>
             <a href="index.php">Home</a>
             <a href="signin.php">Sign In</a>
-            <a href="signup.php" id="signup-link">Sign Up</a>
+            <a href="signup.php" class="signup-link">Sign Up</a>
         </nav>
         <nav id="mobilenav">
             <img onclick="openSideNav()" src="./media/menu.svg" alt="Menu Icon">
         </nav>
         <div id="sidenav">
-            <img onclick="closeSideNav()" src="./media/x.svg">
+            <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
             <a href="index.php">Home</a>
             <a href="signin.php">Sign In</a>
-            <a href="signup.php" id="signup-link">Sign Up</a>
+            <a href="signup.php" class="signup-link">Sign Up</a>
         </div>
     </header>
     <main>
@@ -82,7 +87,7 @@ if (isset($_POST['submit'])) {
                     <input value="Sign In" name="submit" type="submit" class="signupbutton">
                     <?php
                     if ($error !== '') {
-                        echo '<p class="form-error" role="alert">' . $error . '</p>';
+                        echo '<p class="form-error" role="alert">' . htmlspecialchars($error, ENT_QUOTES, 'UTF-8') . '</p>';
                     }
                     ?>
                 </form>
@@ -92,7 +97,7 @@ if (isset($_POST['submit'])) {
                 <p>Create a free citizen account</p>
                 <div class="signupdisplaylist">
                     <div class="signupdisplayelement">
-                        <img src="./media/clock.svg"></img>
+                        <img src="./media/clock.svg" alt="">
                         <div>
                             <h4>Fast reporting</h4>
                             <p>Submit in under two minutes</p>
@@ -100,7 +105,7 @@ if (isset($_POST['submit'])) {
                     </div>
 
                     <div class="signupdisplayelement">
-                        <img src="./media/layers.svg"></img>
+                        <img src="./media/layers.svg" alt="">
                         <div>
                             <h4>Track progress</h4>
                             <p>See status and responses</p>
@@ -108,14 +113,14 @@ if (isset($_POST['submit'])) {
                     </div>
 
                     <div class="signupdisplayelement">
-                        <img src="./media/lock.svg"></img>
+                        <img src="./media/lock.svg" alt="">
                         <div>
                             <h4>Your data is safe</h4>
                             <p>Passwords are stored hashed</p>
                         </div>
                     </div>
                 </div>
-                <a class="secondarysignup" href="signup.php">Sign Up</a>                
+                <a class="secondarysignup" href="signup.php">Sign Up</a>
             </div>
         </section>
 
@@ -126,7 +131,7 @@ if (isset($_POST['submit'])) {
     </main>
 
     <footer>
-        <p>&copy 2026 BaladiReports</p>
+        <p>&copy; 2026 BaladiReports</p>
     </footer>
 </body>
 </html>

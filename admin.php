@@ -38,7 +38,7 @@ include 'connect.php';
             <p class="appTitle">Baladi<span>Reports</span></p>
         </a>
         <nav>
-            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"], ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
@@ -48,7 +48,7 @@ include 'connect.php';
         </nav>
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
-            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"], ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
@@ -120,15 +120,18 @@ include 'connect.php';
                             <?php
                                 $statement = "SELECT * FROM Category;";
                                 $result = mysqli_query($con, $statement);
-                                $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
-                                foreach($rows as $row){
-                                    $id = $row['category_id'];
-                                    $name = $row['category_name'];
-                                    echo "<option value='$id'";
-                                    if($id == $categoryFilter){
-                                        echo " selected";
+
+                                if($result){
+                                    $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
+                                    foreach($rows as $row){
+                                        $id = $row['category_id'];
+                                        $name = htmlspecialchars($row['category_name'], ENT_QUOTES, 'UTF-8');
+                                        echo "<option value='$id'";
+                                        if($id == $categoryFilter){
+                                            echo " selected";
+                                        }
+                                        echo ">$name</option>";
                                     }
-                                    echo ">$name</option>";
                                 }
                             ?>
                         </select>
@@ -166,13 +169,11 @@ include 'connect.php';
                                               WHERE report.report_id > 0";
 
                                 if($statusFilter != ''){
-                                    $escapedStatusFilter = mysqli_real_escape_string($con, $statusFilter);
-                                    $statement .= " AND report.status = '$escapedStatusFilter'";
+                                    $statement .= " AND report.status = '$statusFilter'";
                                 }
 
                                 if($categoryFilter != ''){
-                                    $escapedCategoryFilter = (int)$categoryFilter;
-                                    $statement .= " AND report.category_id = $escapedCategoryFilter";
+                                    $statement .= " AND report.category_id = '$categoryFilter'";
                                 }
 
                                 $statement .= ";";
@@ -183,15 +184,15 @@ include 'connect.php';
                                     $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
                                     foreach($rows as $row){
                                         $id = $row['report_id'];
-                                        $name = $row['full_name'];
-                                        $title = $row['title'];
-                                        $category = $row['category_name'];
-                                        $status = $row['status'];
-                                        $date = $row['created_at'];
+                                        $name = htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8');
+                                        $title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8');
+                                        $category = htmlspecialchars($row['category_name'], ENT_QUOTES, 'UTF-8');
+                                        $status = htmlspecialchars($row['status'], ENT_QUOTES, 'UTF-8');
+                                        $date = htmlspecialchars($row['created_at'], ENT_QUOTES, 'UTF-8');
                                         if($row['status'] === 'In Progress') {
                                             $statusCSS = 'progress';
                                         } else {
-                                            $statusCSS = strtolower($row['status']);
+                                            $statusCSS = htmlspecialchars(strtolower($row['status']), ENT_QUOTES, 'UTF-8');
                                         }
 
                                         echo "<tr>
@@ -209,7 +210,7 @@ include 'connect.php';
                                         echo "<tr><td colspan='7'>No reports match these filters.</td></tr>";
                                     }
                                 } else {
-                                    $error = mysqli_error($con);
+                                    echo "<tr><td colspan='7'>Could not load reports. Please try again later.</td></tr>";
                                 }
                             ?>
                         </tbody>
@@ -233,7 +234,7 @@ include 'connect.php';
                             $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
                             foreach($rows as $row){
                                 $id = $row['report_id'];
-                                $name = $row['full_name'];
+                                $name = htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8');
                                 echo "<li>$name submitted report $id</li>";
                             }
                         }
@@ -243,7 +244,7 @@ include 'connect.php';
         </section>
     </main>
     <footer>
-        <p>&copy 2026 BaladiReports</p>
+        <p>&copy; 2026 BaladiReports</p>
     </footer>
 </body>
 </html>

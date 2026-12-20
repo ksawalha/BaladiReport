@@ -25,21 +25,22 @@ if (isset($_POST['submit'])) {
     } elseif ($password !== $confirmPassword) {
         $error = 'Passwords do not match.';
     } else {
-        $escapedEmail = mysqli_real_escape_string($con, $email);
-        $statement = "SELECT user_id FROM baladireports.users WHERE email = '$escapedEmail' LIMIT 1";
+        $statement = "SELECT user_id FROM baladireports.users WHERE email = '$email' LIMIT 1";
 
         $result = mysqli_query($con, $statement);
-        
-        if (mysqli_num_rows($result) > 0) {
+
+        if (!$result) {
+            $error = 'An error occurred while checking your email. Please try again later.';
+        } elseif (mysqli_num_rows($result) > 0) {
             $error = 'An account with this email already exists.';
         } else {
+            // hash the password, we never store the real one
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
             $fullName = $firstName . ' ' . $lastName;
-            $escapedFullName = mysqli_real_escape_string($con, $fullName);
-            $statement = "INSERT INTO baladireports.users (full_name, email, password) VALUES ('$escapedFullName', '$escapedEmail', '$hashedPassword');";
+            $statement = "INSERT INTO baladireports.users (full_name, email, password) VALUES ('$fullName', '$email', '$hashedPassword');";
 
             $result = mysqli_query($con, $statement);
-            
+
             if($result){
                 session_regenerate_id(true);
                 $_SESSION["user_id"] = mysqli_insert_id($con);
@@ -73,16 +74,16 @@ if (isset($_POST['submit'])) {
         <nav>
             <a href="index.php">Home</a>
             <a href="signin.php">Sign In</a>
-            <a href="signup.php" id="signup-link">Sign Up</a>
+            <a href="signup.php" class="signup-link">Sign Up</a>
         </nav>
         <nav id="mobilenav">
             <img onclick="openSideNav()" src="./media/menu.svg" alt="Menu Icon">
         </nav>
         <div id="sidenav">
-            <img onclick="closeSideNav()" src="./media/x.svg">
+            <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
             <a href="index.php">Home</a>
             <a href="signin.php">Sign In</a>
-            <a href="signup.php" id="signup-link">Sign Up</a>
+            <a href="signup.php" class="signup-link">Sign Up</a>
         </div>
     </header>
     <main>
@@ -111,7 +112,7 @@ if (isset($_POST['submit'])) {
                     </div>
                     <?php
                     if ($error !== '') {
-                        echo '<p class="form-error" role="alert">' . $error . '</p>';
+                        echo '<p class="form-error" role="alert">' . htmlspecialchars($error, ENT_QUOTES, 'UTF-8') . '</p>';
                     }
                     ?>
                 </form>
@@ -121,7 +122,7 @@ if (isset($_POST['submit'])) {
                 <p>Your city, your voice</p>
                 <div class="signupdisplaylist">
                     <div class="signupdisplayelement">
-                        <img src="./media/clock.svg"></img>
+                        <img src="./media/clock.svg" alt="">
                         <div>
                             <h4>Fast reporting</h4>
                             <p>Submit in under two minutes</p>
@@ -129,7 +130,7 @@ if (isset($_POST['submit'])) {
                     </div>
 
                     <div class="signupdisplayelement">
-                        <img src="./media/layers.svg"></img>
+                        <img src="./media/layers.svg" alt="">
                         <div>
                             <h4>Track progress</h4>
                             <p>See status and responses</p>
@@ -137,7 +138,7 @@ if (isset($_POST['submit'])) {
                     </div>
 
                     <div class="signupdisplayelement">
-                        <img src="./media/lock.svg"></img>
+                        <img src="./media/lock.svg" alt="">
                         <div>
                             <h4>Your data is safe</h4>
                             <p>Passwords are stored hashed</p>
@@ -154,7 +155,7 @@ if (isset($_POST['submit'])) {
     </main>
 
     <footer>
-        <p>&copy 2026 BaladiReports</p>
+        <p>&copy; 2026 BaladiReports</p>
     </footer>
 </body>
 </html>

@@ -18,19 +18,19 @@ if(!isset($_GET['id'])){
 
 include 'connect.php';
 
-$id = (int)$_GET['id'];
+$id = $_GET['id'];
 $message = '';
 $error = '';
 
 if(isset($_POST['save'])){
-    $status = mysqli_real_escape_string($con, $_POST['status']);
-    $note = mysqli_real_escape_string($con, $_POST['note']);
+    $status = $_POST['status'];
+    $note = $_POST['note'];
 
     $statement = "UPDATE report
                   SET
                     status = '$status',
                     admin_note = '$note'
-                  WHERE report_id = $id;";
+                  WHERE report_id = '$id';";
 
     $result = mysqli_query($con, $statement);
 
@@ -42,7 +42,7 @@ if(isset($_POST['save'])){
 }
 
 if(isset($_POST['delete'])){
-    $statement = "DELETE FROM report WHERE report_id = $id;";
+    $statement = "DELETE FROM report WHERE report_id = '$id';";
 
     $result = mysqli_query($con, $statement);
 
@@ -61,31 +61,38 @@ $statement = "SELECT
               FROM report
               INNER JOIN Category ON report.category_id = Category.category_id
               INNER JOIN users ON report.user_id = users.user_id
-              WHERE report.report_id = $id;";
+              WHERE report.report_id = '$id';";
 
 $result = mysqli_query($con, $statement);
 
 if($result && ($row = mysqli_fetch_assoc($result))){
-    $title = $row['title'];
-    $category = $row['category_name'];
-    $location = $row['location'];
-    $name = $row['full_name'];
-    $description = $row['description'];
-    $note = $row['admin_note'] ?? '';
+    $title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8');
+    $category = htmlspecialchars($row['category_name'], ENT_QUOTES, 'UTF-8');
+    $location = htmlspecialchars($row['location'], ENT_QUOTES, 'UTF-8');
+    $name = htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8');
+    $description = htmlspecialchars($row['description'], ENT_QUOTES, 'UTF-8');
+    $note = $row['admin_note'];
+    if($note === null){
+        $note = '';
+    }
+    $note = htmlspecialchars($note, ENT_QUOTES, 'UTF-8');
     $status = $row['status'];
-    $date = $row['created_at'];
-    $photo = $row['image_url'];
+    $date = htmlspecialchars($row['created_at'], ENT_QUOTES, 'UTF-8');
+    $photo = htmlspecialchars($row['image_url'], ENT_QUOTES, 'UTF-8');
 } else {
     header('Location: admin.php');
     exit;
 }
 
+$safeStatus = htmlspecialchars($status, ENT_QUOTES, 'UTF-8');
+
 if($status === 'In Progress') {
     $statusCSS = 'progress';
 } else {
-    $statusCSS = strtolower($status);
+    $statusCSS = htmlspecialchars(strtolower($status), ENT_QUOTES, 'UTF-8');
 }
 
+// these decide which of the 3 timeline steps are marked as done
 $reviewCSS = '';
 $reviewText = 'Awaiting admin';
 
@@ -121,7 +128,7 @@ if($status == 'Resolved'){
             <p class="appTitle">Baladi<span>Reports</span></p>
         </a>
         <nav>
-            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"], ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
@@ -131,7 +138,7 @@ if($status == 'Resolved'){
         </nav>
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
-            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"], ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
@@ -141,8 +148,8 @@ if($status == 'Resolved'){
         <section class="admin-report-page">
             <a class="back-link" href="admin.php">&larr; Back to Admin Panel</a>
             <div class="detail-heading">
-                <h1 id="adminDetailId">Report #<?php echo $id; ?></h1>
-                <span id="adminDetailStatus" class="report-status status-<?php echo $statusCSS; ?>"><?php echo $status; ?></span>
+                <h1 id="adminDetailId">Report #<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?></h1>
+                <span id="adminDetailStatus" class="report-status status-<?php echo $statusCSS; ?>"><?php echo $safeStatus; ?></span>
             </div>
 
             <div class="detail-layout">
@@ -170,8 +177,8 @@ if($status == 'Resolved'){
                         <button class="signupbutton" type="submit" name="save">Save</button>
                         <button class="secondary-button delete-report-button" id="deleteAdminReport" type="submit" name="delete">Delete Report</button>
                     </form>
-                    <p class="form-success" id="adminDetailMessage" aria-live="polite"><?php echo $message; ?></p>
-                    <?php if($error != ''){ echo "<p>$error</p>"; } ?>
+                    <p class="form-success" id="adminDetailMessage" aria-live="polite"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php if($error != ''){ echo "<p>" . htmlspecialchars($error, ENT_QUOTES, 'UTF-8') . "</p>"; } ?>
                 </aside>
             </div>
 
@@ -195,7 +202,7 @@ if($status == 'Resolved'){
         </section>
     </main>
     <footer>
-        <p>&copy 2026 BaladiReports</p>
+        <p>&copy; 2026 BaladiReports</p>
     </footer>
 </body>
 </html>

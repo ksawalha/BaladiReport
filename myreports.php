@@ -1,6 +1,9 @@
 <?php
 session_start();
-$statusFilter = $_GET['statusFilter'] ?? '';
+$statusFilter = '';
+if(isset($_GET['statusFilter'])){
+    $statusFilter = $_GET['statusFilter'];
+}
 
 if(!isset($_SESSION['user_id'])){
   header('Location: signin.php');
@@ -9,7 +12,7 @@ if(!isset($_SESSION['user_id'])){
 
 include 'connect.php';
 
-$user_id = (int)$_SESSION['user_id'];
+$user_id = $_SESSION['user_id'];
 
 $updating_report_id = 0;
 $updating_report_title = '';
@@ -17,11 +20,12 @@ $updating_report_category ='';
 $updating_report_location = '';
 $updating_report_description = '';
 $update_modal = 'hidden';
+$error = '';
 
-
+// delete: only works on your own Pending reports
 if(isset($_GET['delete'])){
-    $id = (int)$_GET['delete'];
-    $statement = "DELETE FROM report where report_id = $id and user_id = $user_id and status = 'Pending';";
+    $id = $_GET['delete'];
+    $statement = "DELETE FROM report where report_id = '$id' and user_id = '$user_id' and status = 'Pending';";
 
     $result = mysqli_query($con, $statement);
 
@@ -31,9 +35,10 @@ if(isset($_GET['delete'])){
     }
 }
 
+// edit: load the report into the popup (Pending only)
 if(isset($_GET['edit'])){
-    $id = (int)$_GET['edit'];
-    $statement = "SELECT * FROM report where report_id = $id and user_id = $user_id and status != 'Resolved'";
+    $id = $_GET['edit'];
+    $statement = "SELECT * FROM report where report_id = '$id' and user_id = '$user_id' and status = 'Pending'";
 
     $result = mysqli_query($con, $statement);
 
@@ -53,11 +58,11 @@ if(isset($_POST['cancel'])){
 }
 
 if(isset($_POST['postupdate'])){
-    $updating_report_id = (int)$_POST['report_id'];
-    $updating_report_title = mysqli_real_escape_string($con, $_POST['title']);
-    $updating_report_category = (int)$_POST['category'];
-    $updating_report_location = mysqli_real_escape_string($con, $_POST['location']);
-    $updating_report_description = mysqli_real_escape_string($con, $_POST['description']);
+    $updating_report_id = $_POST['report_id'];
+    $updating_report_title = $_POST['title'];
+    $updating_report_category = $_POST['category'];
+    $updating_report_location = $_POST['location'];
+    $updating_report_description = $_POST['description'];
     $update_modal = 'hidden';
 
     $statement = "UPDATE baladireports.report 
@@ -65,9 +70,9 @@ if(isset($_POST['postupdate'])){
                     title = '$updating_report_title',
                     description = '$updating_report_description',
                     location = '$updating_report_location',
-                    category_id = $updating_report_category
-                  WHERE report_id = $updating_report_id
-                  AND user_id = $user_id
+                    category_id = '$updating_report_category'
+                  WHERE report_id = '$updating_report_id'
+                  AND user_id = '$user_id'
                   AND status = 'Pending';";
 
     $result = mysqli_query($con, $statement);
@@ -98,7 +103,7 @@ if(isset($_POST['postupdate'])){
             <p class="appTitle">Baladi<span>Reports</span></p>
         </a>
         <nav>
-            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"], ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="myreports.php">My Reports</a>
             <a href="submitreport.php">Submit Report</a>
@@ -109,7 +114,7 @@ if(isset($_POST['postupdate'])){
         </nav>
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
-            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"], ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="myreports.php">My Reports</a>
             <a href="submitreport.php">Submit Report</a>
@@ -215,7 +220,7 @@ if(isset($_POST['postupdate'])){
                                           WHERE report.user_id = $user_id";
 
                             if($statusFilter != ''){
-                                $statement .= " AND report.status = '" . mysqli_real_escape_string($con, $statusFilter) . "'";
+                                $statement .= " AND report.status = '" . $statusFilter . "'";
                             }
                             
                             $statement .= ";";
@@ -226,16 +231,16 @@ if(isset($_POST['postupdate'])){
                                 $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
                                 foreach($rows as $row){
                                     $id = $row['report_id'];
-                                    $title = $row['title'];
-                                    $category = $row['category_name'];
-                                    $location = $row['location'];
+                                    $title = htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8');
+                                    $category = htmlspecialchars($row['category_name'], ENT_QUOTES, 'UTF-8');
+                                    $location = htmlspecialchars($row['location'], ENT_QUOTES, 'UTF-8');
                                     $status = $row['status'];
-                                    $date = $row['created_at'];
-                                    $description = $row['description'];
-                                    if($row['status'] === 'In Progress') {
+                                    $safeStatus = htmlspecialchars($status, ENT_QUOTES, 'UTF-8');
+                                    $date = htmlspecialchars($row['created_at'], ENT_QUOTES, 'UTF-8');
+                                    if($status === 'In Progress') {
                                         $statusCSS = 'progress';
                                     } else {
-                                        $statusCSS = strtolower($row['status']);
+                                        $statusCSS = htmlspecialchars(strtolower($status), ENT_QUOTES, 'UTF-8');
                                     }
 
                                     echo "<tr>
@@ -243,10 +248,11 @@ if(isset($_POST['postupdate'])){
                                         <td data-label='Title'>$title</td>
                                         <td data-label='Category'>$category</td>
                                         <td data-label='Location'>$location</td>
-                                        <td data-label='Status'><span class='report-status status-$statusCSS'>$status</span></td>
+                                        <td data-label='Status'><span class='report-status status-$statusCSS'>$safeStatus</span></td>
                                         <td data-label='Date'>$date</td>
                                         <td data-label='Actions' class='table-actions'>";
-                                        if($status !== 'Resolved'){
+                                        // Only Pending reports can be edited or deleted
+                                        if($status === 'Pending'){
                                             echo "<form method='GET'>
                                                 <button class='secondary-button' name='edit' value='$id' type='submit'>Edit</button>
                                                 <button class='secondary-button' name='delete' value='$id' type='submit'>Delete</button>
@@ -262,7 +268,7 @@ if(isset($_POST['postupdate'])){
                                     echo "<tr><td colspan='7'>No reports found.</td></tr>";
                                 }
                             } else {
-                                $error = mysqli_error($con);
+                                echo "<tr><td colspan='7'>Could not load your reports. Please try again later.</td></tr>";
                             }                        
                         ?>
                     </tbody>
@@ -271,6 +277,7 @@ if(isset($_POST['postupdate'])){
             <p class="reports-tip"><strong>Tip:</strong> Pending reports can still be edited or deleted. Once the municipality starts work, reports become read-only.</p>
         </section>
 
+    <!-- edit popup (hidden unless the Edit button was clicked) -->
     <div class="modal-backdrop" id="updateModal" style="display: <?php echo ($update_modal !== 'hidden') ? 'flex' : 'none'; ?>;">
         <div class="report-modal" role="dialog" aria-modal="true" aria-labelledby="editReportHeading">
             <h2 id="editReportHeading">Edit Report</h2>
@@ -282,19 +289,22 @@ if(isset($_POST['postupdate'])){
                     <?php
                         $statement = "SELECT * FROM Category;";
                         $result = mysqli_query($con, $statement);
-                        $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
-                        foreach($rows as $row){
-                            $id = $row['category_id'];
-                            $name = $row['category_name'];
-                            echo "<option value='$id'";
-                            if($id == $updating_report_category){
-                                echo " selected";
+
+                        if($result){
+                            $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
+                            foreach($rows as $row){
+                                $id = $row['category_id'];
+                                $name = htmlspecialchars($row['category_name'], ENT_QUOTES, 'UTF-8');
+                                echo "<option value='$id'";
+                                if($id == $updating_report_category){
+                                    echo " selected";
+                                }
+                                echo ">$name</option>";
                             }
-                            echo ">$name</option>";
                         }
                     ?>
                 </select>
-                <input type="hidden" name="report_id" value="<?php echo $updating_report_id; ?>">
+                <input type="hidden" name="report_id" value="<?php echo htmlspecialchars($updating_report_id, ENT_QUOTES, 'UTF-8'); ?>">
                 <label for="title">Title</label>
                 <input id="title" name="title" class="inputField" type="text" value="<?php echo htmlspecialchars($updating_report_title, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Short title of the problem" required>
                 <label for="description">Description</label>
@@ -312,7 +322,7 @@ if(isset($_POST['postupdate'])){
     </main>
 
     <footer>
-        <p>&copy 2026 BaladiReports</p>
+        <p>&copy; 2026 BaladiReports</p>
     </footer>
 </body>
 </html>
