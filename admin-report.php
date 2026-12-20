@@ -1,8 +1,6 @@
 <?php
 session_start();
 
-include 'connect.php';
-
 if(!isset($_SESSION['user_id'])){
     header('Location: signin.php');
     exit;
@@ -14,23 +12,25 @@ if($_SESSION['role'] != 'admin'){
 }
 
 if(!isset($_GET['id'])){
-    header('Location: admin.html');
+    header('Location: admin.php');
     exit;
 }
 
-$id = $_GET['id'];
+include 'connect.php';
+
+$id = (int)$_GET['id'];
 $message = '';
 $error = '';
 
 if(isset($_POST['save'])){
-    $status = $_POST['status'];
-    $note = $_POST['note'];
+    $status = mysqli_real_escape_string($con, $_POST['status']);
+    $note = mysqli_real_escape_string($con, $_POST['note']);
 
     $statement = "UPDATE report
                   SET
                     status = '$status',
-                    note = '$note'
-                  WHERE report_id = '$id';";
+                    admin_note = '$note'
+                  WHERE report_id = $id;";
 
     $result = mysqli_query($con, $statement);
 
@@ -42,12 +42,12 @@ if(isset($_POST['save'])){
 }
 
 if(isset($_POST['delete'])){
-    $statement = "DELETE FROM report WHERE report_id = '$id';";
+    $statement = "DELETE FROM report WHERE report_id = $id;";
 
     $result = mysqli_query($con, $statement);
 
     if($result){
-        header('Location: admin.html');
+        header('Location: admin.php');
         exit;
     } else {
         $error = mysqli_error($con);
@@ -57,27 +57,26 @@ if(isset($_POST['delete'])){
 $statement = "SELECT
               report.*,
               Category.category_name,
-              users.name
+              users.full_name
               FROM report
               INNER JOIN Category ON report.category_id = Category.category_id
               INNER JOIN users ON report.user_id = users.user_id
-              WHERE report.report_id = '$id';";
+              WHERE report.report_id = $id;";
 
 $result = mysqli_query($con, $statement);
 
-if($result){
-    $row = mysqli_fetch_assoc($result);
+if($result && ($row = mysqli_fetch_assoc($result))){
     $title = $row['title'];
     $category = $row['category_name'];
     $location = $row['location'];
-    $name = $row['name'];
+    $name = $row['full_name'];
     $description = $row['description'];
-    $note = $row['note'];
+    $note = $row['admin_note'] ?? '';
     $status = $row['status'];
     $date = $row['created_at'];
-    $photo = $row['photo'];
+    $photo = $row['image_url'];
 } else {
-    header('Location: admin.html');
+    header('Location: admin.php');
     exit;
 }
 
@@ -122,8 +121,9 @@ if($status == 'Resolved'){
             <p class="appTitle">Baladi<span>Reports</span></p>
         </a>
         <nav>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
-            <a href="admin.html">Admin Panel</a>
+            <a href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
         </nav>
         <nav id="mobilenav">
@@ -131,14 +131,15 @@ if($status == 'Resolved'){
         </nav>
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
-            <a href="admin.html">Admin Panel</a>
+            <a href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
         </div>
     </header>
     <main>
         <section class="admin-report-page">
-            <a class="back-link" href="admin.html">&larr; Back to Admin Panel</a>
+            <a class="back-link" href="admin.php">&larr; Back to Admin Panel</a>
             <div class="detail-heading">
                 <h1 id="adminDetailId">Report #<?php echo $id; ?></h1>
                 <span id="adminDetailStatus" class="report-status status-<?php echo $statusCSS; ?>"><?php echo $status; ?></span>
@@ -148,7 +149,9 @@ if($status == 'Resolved'){
                 <article class="report-detail-card">
                     <h2 id="adminDetailTitle"><?php echo $title; ?></h2>
                     <p class="report-card-meta" id="adminDetailMeta"><?php echo "$category · $location · $date · $name"; ?></p>
-                    <img class="admin-detail-photo" src="<?php echo $photo; ?>" alt="Photo attached to this report">
+                    <?php if(!empty($photo)){ ?>
+                        <img class="admin-detail-photo" src="<?php echo $photo; ?>" alt="Photo attached to this report">
+                    <?php } ?>
                     <h3>Description</h3>
                     <p id="adminDetailDescription"><?php echo $description; ?></p>
                 </article>

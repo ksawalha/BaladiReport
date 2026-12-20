@@ -17,7 +17,8 @@ if (isset($_POST['submit'])) {
     if ($email === '' || $password === '') {
         $error = 'Please fill in all fields.';
     } else {
-        $statement = "SELECT user_id, password, full_name, role FROM baladireports.users WHERE email = '$email' LIMIT 1";
+        $escapedEmail = mysqli_real_escape_string($con, $email);
+        $statement = "SELECT user_id, password, full_name, role FROM baladireports.users WHERE email = '$escapedEmail' LIMIT 1";
         $result = mysqli_query($con, $statement);
         $user = mysqli_fetch_assoc($result);
 

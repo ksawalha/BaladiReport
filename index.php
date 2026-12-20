@@ -22,9 +22,19 @@ include 'connect.php';
         </a>
         <nav>
             <?php
-                if(!isset($_SESSION["user_id"])){
+                $isSignedIn = isset($_SESSION["user_id"]);
+                $username = htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8');
+                $isAdmin = ($_SESSION["role"] ?? '') === 'admin';
+
+                if(!$isSignedIn){
                     echo "<a href='signin.php'>Sign In</a> <a href='signup.php' id='signup-link'>Sign Up</a>";
                 } else {
+                    echo "<span class='nav-greeting'>Hi, $username</span>";
+                    echo "<a href='myreports.php'>My Reports</a>";
+                    echo "<a href='submitreport.php'>Submit Report</a>";
+                    if($isAdmin){
+                        echo "<a href='admin.php'>Admin Panel</a>";
+                    }
                     echo "<a href='signout.php'>Sign Out</a>";
                 }
             ?>
@@ -35,9 +45,15 @@ include 'connect.php';
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg">
             <?php
-                if(!isset($_SESSION["user_id"])){
+                if(!$isSignedIn){
                     echo "<a href='signin.php'>Sign In</a> <a href='signup.php' id='signup-link'>Sign Up</a>";
                 } else {
+                    echo "<span class='nav-greeting'>Hi, $username</span>";
+                    echo "<a href='myreports.php'>My Reports</a>";
+                    echo "<a href='submitreport.php'>Submit Report</a>";
+                    if($isAdmin){
+                        echo "<a href='admin.php'>Admin Panel</a>";
+                    }
                     echo "<a href='signout.php'>Sign Out</a>";
                 }
             ?>
@@ -81,6 +97,11 @@ include 'connect.php';
             </div>
         </section>
         <?php
+            $total = 0;
+            $pending = 0;
+            $inProgress = 0;
+            $resolved = 0;
+
             $statement = "SELECT
                 COUNT(*) AS total,
                 COALESCE(SUM(status = 'Pending'), 0) AS pending,
@@ -160,11 +181,13 @@ include 'connect.php';
                             $title = $row['title'];
                             $location = $row['location'];
                             $date = $row['created_at'];
-                            $photo = $row['photo'];
+                            $photo = $row['image_url'];
 
-                            echo "<div class='resolveditem'>
-                                    <img src='$photo' alt='Issue Photo'>
-                                    <div class='resolveditemsubdev'>
+                            echo "<div class='resolveditem'>";
+                            if(!empty($photo)){
+                                echo "<img src='$photo' alt='Issue Photo'>";
+                            }
+                            echo "<div class='resolveditemsubdev'>
                                         <h3>$title</h3>
                                         <p>$location</p>
                                         <div class='statusanddate'>
@@ -182,11 +205,14 @@ include 'connect.php';
                 ?>
             </div>
         </section>
-        <section id="invitation">
+        <?php if(!isset($_SESSION["user_id"])){
+            echo "<section id='invitation'>
             <h1>Ready to make your city better?</h1>
             <p>Create a free account and send your first report today</p>
-            <a href="signup.php" id="signup-link">Sign Up</a>
-        </section>
+            <a href='signup.php' id='signup-link'>Sign Up</a>
+        </section>";
+        } ?>
+
     </main>
 
     <footer>

@@ -25,7 +25,8 @@ if (isset($_POST['submit'])) {
     } elseif ($password !== $confirmPassword) {
         $error = 'Passwords do not match.';
     } else {
-        $statement = "SELECT user_id FROM baladireports.users WHERE email = '$email' LIMIT 1";
+        $escapedEmail = mysqli_real_escape_string($con, $email);
+        $statement = "SELECT user_id FROM baladireports.users WHERE email = '$escapedEmail' LIMIT 1";
 
         $result = mysqli_query($con, $statement);
         
@@ -34,7 +35,8 @@ if (isset($_POST['submit'])) {
         } else {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
             $fullName = $firstName . ' ' . $lastName;
-            $statement = "INSERT INTO baladireports.users (full_name, email, password) VALUES ('$fullName', '$email', '$hashedPassword');";
+            $escapedFullName = mysqli_real_escape_string($con, $fullName);
+            $statement = "INSERT INTO baladireports.users (full_name, email, password) VALUES ('$escapedFullName', '$escapedEmail', '$hashedPassword');";
 
             $result = mysqli_query($con, $statement);
             

@@ -9,8 +9,6 @@ if(isset($_GET['categoryFilter'])){
     $categoryFilter = $_GET['categoryFilter'];
 }
 
-include 'connect.php';
-
 if(!isset($_SESSION['user_id'])){
     header('Location: signin.php');
     exit;
@@ -20,6 +18,8 @@ if($_SESSION['role'] != 'admin'){
     header('Location: index.php');
     exit;
 }
+
+include 'connect.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -38,6 +38,7 @@ if($_SESSION['role'] != 'admin'){
             <p class="appTitle">Baladi<span>Reports</span></p>
         </a>
         <nav>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
@@ -47,6 +48,7 @@ if($_SESSION['role'] != 'admin'){
         </nav>
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="admin.php">Admin Panel</a>
             <a href="signout.php">Sign Out</a>
@@ -59,11 +61,16 @@ if($_SESSION['role'] != 'admin'){
                 <p>Review and manage all citizen reports.</p>
             </div>
         <?php
+            $total = 0;
+            $pending = 0;
+            $inProgress = 0;
+            $resolved = 0;
+
             $statement = "SELECT
                         COUNT(*) AS total,
-                        SUM(status = 'Pending') AS pending,
-                        SUM(status = 'In Progress') AS in_progress,
-                        SUM(status = 'Resolved') AS resolved
+                        COALESCE(SUM(status = 'Pending'), 0) AS pending,
+                        COALESCE(SUM(status = 'In Progress'), 0) AS in_progress,
+                        COALESCE(SUM(status = 'Resolved'), 0) AS resolved
                         FROM report";
 
             $result = mysqli_query($con, $statement);
@@ -148,7 +155,7 @@ if($_SESSION['role'] != 'admin'){
                             <?php
                                 $statement = "SELECT
                                               report.report_id,
-                                              users.name,
+                                              users.full_name,
                                               report.title,
                                               Category.category_name,
                                               report.status,
@@ -159,11 +166,13 @@ if($_SESSION['role'] != 'admin'){
                                               WHERE report.report_id > 0";
 
                                 if($statusFilter != ''){
-                                    $statement .= " AND report.status = '$statusFilter'";
+                                    $escapedStatusFilter = mysqli_real_escape_string($con, $statusFilter);
+                                    $statement .= " AND report.status = '$escapedStatusFilter'";
                                 }
 
                                 if($categoryFilter != ''){
-                                    $statement .= " AND report.category_id = '$categoryFilter'";
+                                    $escapedCategoryFilter = (int)$categoryFilter;
+                                    $statement .= " AND report.category_id = $escapedCategoryFilter";
                                 }
 
                                 $statement .= ";";
@@ -174,7 +183,7 @@ if($_SESSION['role'] != 'admin'){
                                     $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
                                     foreach($rows as $row){
                                         $id = $row['report_id'];
-                                        $name = $row['name'];
+                                        $name = $row['full_name'];
                                         $title = $row['title'];
                                         $category = $row['category_name'];
                                         $status = $row['status'];
@@ -192,7 +201,7 @@ if($_SESSION['role'] != 'admin'){
                                             <td data-label='Category'>$category</td>
                                             <td data-label='Status'><span class='report-status status-$statusCSS'>$status</span></td>
                                             <td data-label='Date'>$date</td>
-                                            <td data-label='Actions'><a class='secondary-button' href='adminreport.php?id=$id'>View</a></td>
+                                            <td data-label='Actions'><a class='secondary-button' href='admin-report.php?id=$id'>View</a></td>
                                         </tr>";
                                     }
 
@@ -212,7 +221,7 @@ if($_SESSION['role'] != 'admin'){
                 <h2>Recent activity</h2>
                 <ul>
                     <?php
-                        $statement = "SELECT report.report_id, users.name
+                        $statement = "SELECT report.report_id, users.full_name
                                       FROM report
                                       INNER JOIN users ON report.user_id = users.user_id
                                       ORDER BY report.report_id DESC
@@ -224,7 +233,7 @@ if($_SESSION['role'] != 'admin'){
                             $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
                             foreach($rows as $row){
                                 $id = $row['report_id'];
-                                $name = $row['name'];
+                                $name = $row['full_name'];
                                 echo "<li>$name submitted report $id</li>";
                             }
                         }

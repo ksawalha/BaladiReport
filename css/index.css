@@ -162,6 +162,9 @@
 
 .resolveditem img{
     width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
 }

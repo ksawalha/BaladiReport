@@ -2,28 +2,25 @@
 session_start();
 $statusFilter = $_GET['statusFilter'] ?? '';
 
-
-include 'connect.php';
-
 if(!isset($_SESSION['user_id'])){
   header('Location: signin.php');
   exit;
 }
 
-$user_id = $_SESSION['user_id'];
+include 'connect.php';
+
+$user_id = (int)$_SESSION['user_id'];
 
 $updating_report_id = 0;
 $updating_report_title = '';
 $updating_report_category ='';
 $updating_report_location = '';
-$updating_report_status = '';
-$updating_report_date = '';
 $updating_report_description = '';
 $update_modal = 'hidden';
 
 
 if(isset($_GET['delete'])){
-    $id = $_GET['delete'];
+    $id = (int)$_GET['delete'];
     $statement = "DELETE FROM report where report_id = $id and user_id = $user_id and status = 'Pending';";
 
     $result = mysqli_query($con, $statement);
@@ -35,36 +32,32 @@ if(isset($_GET['delete'])){
 }
 
 if(isset($_GET['edit'])){
-    $id = $_GET['edit'];
-    $statement = "SELECT * FROM report where report_id = $id and user_id = $user_id";
+    $id = (int)$_GET['edit'];
+    $statement = "SELECT * FROM report where report_id = $id and user_id = $user_id and status != 'Resolved'";
 
     $result = mysqli_query($con, $statement);
 
-    if($result){
-        $row = mysqli_fetch_assoc($result);
+    if($result && ($row = mysqli_fetch_assoc($result))){
         $updating_report_id = $row['report_id'];
         $updating_report_title = $row['title'];
         $updating_report_category = $row['category_id'];
         $updating_report_location = $row['location'];
-        $updating_report_status = $row['status'];
-        $updating_report_date = $row['date'];
         $updating_report_description = $row['description'];
         $update_modal = '';
     }
 }
 
 if(isset($_POST['cancel'])){
-    $update_modal = 'hidden';
+    header('Location: myreports.php');
+    exit;
 }
 
 if(isset($_POST['postupdate'])){
-    $updating_report_id = $_POST['report_id'];
-    $updating_report_title = $_POST['title'];
-    $updating_report_category = $_POST['category'];
-    $updating_report_location = $_POST['location'];
-    $updating_report_status = $_POST['status'];
-    $updating_report_date = $_POST['date'];
-    $updating_report_description = $_POST['description'];
+    $updating_report_id = (int)$_POST['report_id'];
+    $updating_report_title = mysqli_real_escape_string($con, $_POST['title']);
+    $updating_report_category = (int)$_POST['category'];
+    $updating_report_location = mysqli_real_escape_string($con, $_POST['location']);
+    $updating_report_description = mysqli_real_escape_string($con, $_POST['description']);
     $update_modal = 'hidden';
 
     $statement = "UPDATE baladireports.report 
@@ -93,9 +86,8 @@ if(isset($_POST['postupdate'])){
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/myreports.css">
+    <link rel="stylesheet" href="css/style.css?v=4">
+    <link rel="stylesheet" href="css/myreports.css?v=4">
     <script src="js/script.js" defer></script>
     <title>BaladiReports - My Reports</title>
 </head>
@@ -106,6 +98,7 @@ if(isset($_POST['postupdate'])){
             <p class="appTitle">Baladi<span>Reports</span></p>
         </a>
         <nav>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="myreports.php">My Reports</a>
             <a href="submitreport.php">Submit Report</a>
@@ -116,6 +109,7 @@ if(isset($_POST['postupdate'])){
         </nav>
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg" alt="Close menu">
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a style="font-weight: bold;" href="myreports.php">My Reports</a>
             <a href="submitreport.php">Submit Report</a>
@@ -131,11 +125,16 @@ if(isset($_POST['postupdate'])){
             <a href="submitreport.php" class="primary-link">+ Submit Report</a>
         </section>
         <?php
+            $total = 0;
+            $pending = 0;
+            $inProgress = 0;
+            $resolved = 0;
+
             $statement = "SELECT
                         COUNT(*) AS total,
-                        SUM(status = 'Pending') AS pending,
-                        SUM(status = 'In Progress') AS in_progress,
-                        SUM(status = 'Resolved') AS resolved
+                        COALESCE(SUM(status = 'Pending'), 0) AS pending,
+                        COALESCE(SUM(status = 'In Progress'), 0) AS in_progress,
+                        COALESCE(SUM(status = 'Resolved'), 0) AS resolved
                         FROM report
                         WHERE user_id = $user_id";
 
@@ -240,18 +239,22 @@ if(isset($_POST['postupdate'])){
                                     }
 
                                     echo "<tr>
-                                        <td>$id</td>
-                                        <td>$title</td>
-                                        <td>$category</td>
-                                        <td>$location</td>
-                                        <td><span class='report-status status-$statusCSS'>$status</span></td>
-                                        <td>$date</td>
-                                        <td class='table-actions'>
-                                        <form method='GET'>
-                                            <button class='secondary-button' name='edit' value='$id' type='submit'>Edit</button>
-                                            <button class='secondary-button' name='delete' value='$id' type='submit'>Delete</button>
-                                        </form>
-                                        </td>
+                                        <td data-label='ID'>$id</td>
+                                        <td data-label='Title'>$title</td>
+                                        <td data-label='Category'>$category</td>
+                                        <td data-label='Location'>$location</td>
+                                        <td data-label='Status'><span class='report-status status-$statusCSS'>$status</span></td>
+                                        <td data-label='Date'>$date</td>
+                                        <td data-label='Actions' class='table-actions'>";
+                                        if($status !== 'Resolved'){
+                                            echo "<form method='GET'>
+                                                <button class='secondary-button' name='edit' value='$id' type='submit'>Edit</button>
+                                                <button class='secondary-button' name='delete' value='$id' type='submit'>Delete</button>
+                                            </form>";
+                                        } else {
+                                            echo "<span>&mdash;</span>";
+                                        }
+                                        echo "</td>
                                     </tr>";
                                 }
 
@@ -268,41 +271,42 @@ if(isset($_POST['postupdate'])){
             <p class="reports-tip"><strong>Tip:</strong> Pending reports can still be edited or deleted. Once the municipality starts work, reports become read-only.</p>
         </section>
 
-    <!-- bootstrap modal for update -->
-    <div class="modal" id="updateModal">
-        <div class='modal-dialog modal-dialog-centered modal-dialog-scrollable'>
-                <form id="submitReportForm" method="post" enctype="multipart/form-data">
-                    <label for="category">Category</label>
-                    <select id="category" name="category" class="inputField" value="<?php echo $updating_report_category; ?>" required>
-                        <option disabled selected value="">Select a category</option>
-                        <?php
-                            $statement = "SELECT * FROM Category;";
-                            $result = mysqli_query($con, $statement);
-                            $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
-                            foreach($rows as $row){
-                                $id = $row['category_id'];
-                                $name = $row['category_name'];
-                                echo "<option value='$id'";
-                                if($id == $updating_report_category){
-                                    echo " selected";
-                                }
-                                echo ">$name</option>";
+    <div class="modal-backdrop" id="updateModal" style="display: <?php echo ($update_modal !== 'hidden') ? 'flex' : 'none'; ?>;">
+        <div class="report-modal" role="dialog" aria-modal="true" aria-labelledby="editReportHeading">
+            <h2 id="editReportHeading">Edit Report</h2>
+            <form id="submitReportForm" method="post">
+                <button type="submit" name="cancel" formnovalidate class="modal-close" aria-label="Close">&times;</button>
+                <label for="category">Category</label>
+                <select id="category" name="category" class="inputField" required>
+                    <option disabled value="">Select a category</option>
+                    <?php
+                        $statement = "SELECT * FROM Category;";
+                        $result = mysqli_query($con, $statement);
+                        $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
+                        foreach($rows as $row){
+                            $id = $row['category_id'];
+                            $name = $row['category_name'];
+                            echo "<option value='$id'";
+                            if($id == $updating_report_category){
+                                echo " selected";
                             }
-                        ?>
-                    </select>
-                    <input type="hidden" name="report_id" value="<?php echo $updating_report_id; ?>">
-                    <label for="title">Title</label>
-                    <input id="title" name="title" class="inputField" type="text" value="<?php echo $updating_report_title; ?>" placeholder="Short title of the problem" required>
-                    <label for="description">Description</label>
-                    <textarea class="inputField" id="description" name="description" placeholder="Describe the problem in detail..." required><?php echo $updating_report_description; ?></textarea>
-                    <label for="location">Location</label>
-                    <input id="location" name="location" class="inputField" type="text" value="<?php echo $updating_report_location; ?>" placeholder="Street, area, city" required>
-                    <p>The uploaded photo cannot be viewed or modified to ensure privacy and maintain data accuracy.</p>
-                    <div class="form-actions">
-                        <button type="submit" name="postupdate" class="signupbutton">Save Changes</button>
-                        <button type="submit" name="cancel" class="secondary-button" onclick="closeUpdateModal()">Cancel</button>
-                    </div>
-                </form>  
+                            echo ">$name</option>";
+                        }
+                    ?>
+                </select>
+                <input type="hidden" name="report_id" value="<?php echo $updating_report_id; ?>">
+                <label for="title">Title</label>
+                <input id="title" name="title" class="inputField" type="text" value="<?php echo htmlspecialchars($updating_report_title, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Short title of the problem" required>
+                <label for="description">Description</label>
+                <textarea class="inputField" id="description" name="description" rows="4" placeholder="Describe the problem in detail..." required><?php echo htmlspecialchars($updating_report_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                <label for="location">Location</label>
+                <input id="location" name="location" class="inputField" type="text" value="<?php echo htmlspecialchars($updating_report_location, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Street, area, city" required>
+                <p class="modal-note">The uploaded photo cannot be viewed or modified to ensure privacy and maintain data accuracy.</p>
+                <div class="form-actions">
+                    <button type="submit" name="postupdate" class="signupbutton">Save Changes</button>
+                    <button type="submit" name="cancel" formnovalidate class="secondary-button">Cancel</button>
+                </div>
+            </form>
         </div>
     </div>
     </main>
@@ -310,12 +314,5 @@ if(isset($_POST['postupdate'])){
     <footer>
         <p>&copy 2026 BaladiReports</p>
     </footer>
-    <?php if($update_modal != 'hidden'){ ?>
-        <script>
-            document.getElementById('updateModal').style.display = 'block';
-            document.getElementById('updateModal').classList.add('show');
-            document.body.classList.add('modal-open');
-        </script>
-    <?php } ?>
 </body>
 </html>

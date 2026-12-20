@@ -1,57 +1,138 @@
 <?php
 session_start();
 
-include 'connect.php';
-
 if(!isset($_SESSION['user_id'])){
   header('Location: signin.php');
   exit;
 }
 
+include 'connect.php';
+
 $uploadFailed = 0;
 $error ='';
 
+function uploadToAzureBlob(string $putUrl, string $filePath, string $contentType): bool {
+    if (function_exists('curl_init')) {
+        $ch = curl_init($putUrl);
+        $content = file_get_contents($filePath);
+        if ($ch === false || $content === false) {
+            return false;
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_CUSTOMREQUEST => 'PUT',
+            CURLOPT_POSTFIELDS => $content,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'x-ms-blob-type: BlockBlob',
+                "Content-Type: $contentType",
+                'Content-Length: ' . strlen($content),
+            ],
+        ]);
+        curl_exec($ch);
+        $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        return $statusCode === 201;
+    }
+
+    if (in_array('https', stream_get_wrappers(), true)) {
+        $content = file_get_contents($filePath);
+        if ($content === false) {
+            return false;
+        }
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'PUT',
+                'header' => "x-ms-blob-type: BlockBlob\r\nContent-Type: $contentType\r\nContent-Length: " . strlen($content) . "\r\n",
+                'content' => $content,
+                'ignore_errors' => true,
+            ]
+        ]);
+        @file_get_contents($putUrl, false, $context);
+        $headers = http_get_last_response_headers();
+        return isset($headers[0]) && str_contains($headers[0], '201');
+    }
+
+    $curlBin = PHP_OS_FAMILY === 'Windows' ? 'curl.exe' : 'curl';
+    $descriptors = [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ];
+    $proc = @proc_open(
+        [
+            $curlBin,
+            '-sS',
+            '-w',
+            "\n%{http_code}",
+            '-X',
+            'PUT',
+            '-H',
+            'x-ms-blob-type: BlockBlob',
+            '-H',
+            "Content-Type: $contentType",
+            '--upload-file',
+            $filePath,
+            $putUrl,
+        ],
+        $descriptors,
+        $pipes
+    );
+    if (!is_resource($proc)) {
+        return false;
+    }
+    fclose($pipes[0]);
+    $stdout = stream_get_contents($pipes[1]);
+    stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    $exitCode = proc_close($proc);
+    if ($exitCode !== 0 || $stdout === false) {
+        return false;
+    }
+    $lines = explode("\n", trim($stdout));
+    return end($lines) === '201';
+}
+
 if(isset($_POST['submit'])){
-    $category = $_POST['category'];
-    $title = $_POST['title'];
-    $description = $_POST['description'];
-    $location = $_POST['location'];
-    $file = $_FILES['photo'];
+    $category = (int)$_POST['category'];
+    $title = mysqli_real_escape_string($con, $_POST['title']);
+    $description = mysqli_real_escape_string($con, $_POST['description']);
+    $location = mysqli_real_escape_string($con, $_POST['location']);
+    $file = $_FILES['photo'] ?? null;
     $photoUrl = '';
 
-    if(isset($file['name']) && $file['name'] != ''){
-        $fileName = uniqid() . "_" . basename($file['name']);
+    if($file && $file['error'] === UPLOAD_ERR_OK){
+        $imageInfo = getimagesize($file['tmp_name']);
+        $contentType = $imageInfo['mime'] ?? '';
 
-        $url = "https://ksawalhab207.blob.core.windows.net/ksawalhab207/$fileName?sv=2026-02-06&ss=b&srt=co&sp=rwctfx&se=2027-03-09T01:46:03Z&st=2026-12-09T17:31:03Z&spr=https,http&sig=Xzhv0pdJW7hh2rolH1EKbPhHi2Wh2v32BBrefWlf3v0%3D";
-
-        $content = file_get_contents($file['tmp_name']);
-
-        $curl = curl_init($url);
-
-        curl_setopt($curl, CURLOPT_PUT, true);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($curl, CURLOPT_HTTPHEADER, [
-            "x-ms-blob-type: BlockBlob",
-            "Content-Type: " . mime_content_type($file['tmp_name'])
-        ]);
-        curl_setopt($curl, CURLOPT_POSTFIELDS, $content);
-
-        $response = curl_exec($curl);
-        $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-        curl_close($curl);
-
-        if ($status == 201) {
-            $photoUrl = "https://ksawalhab207.blob.core.windows.net/ksawalhab207/$fileName";
-        } else {
+        if($contentType !== 'image/jpeg' && $contentType !== 'image/png'){
             $uploadFailed = 1;
-            $error = "Photo upload failed. Please try again.";
+            $error = "Please choose a JPG or PNG image.";
+        } else {
+            $ext = $contentType === 'image/png' ? '.png' : '.jpg';
+            $base = pathinfo(basename($file['name']), PATHINFO_FILENAME);
+            $safeBase = substr(preg_replace('/[^A-Za-z0-9._-]/', '_', $base), 0, 24);
+            $safeBase = $safeBase !== '' ? $safeBase : 'photo';
+            $fileName = uniqid() . "_" . $safeBase . $ext;
+            $sas = "sv=2026-02-06&ss=b&srt=co&sp=rwctfx&se=2027-03-09T01:46:03Z&st=2026-12-09T17:31:03Z&spr=https,http&sig=Xzhv0pdJW7hh2rolH1EKbPhHi2Wh2v32BBrefWlf3v0%3D";
+            $url = "https://ksawalhab207.blob.core.windows.net/ksawalhab207/$fileName?$sas";
+
+            if(uploadToAzureBlob($url, $file['tmp_name'], $contentType)){
+                $photoUrl = $url;
+            } else {
+                $uploadFailed = 1;
+                $error = "Photo upload failed. Please try again.";
+            }
         }
+    } elseif($file && $file['error'] !== UPLOAD_ERR_NO_FILE){
+        $uploadFailed = 1;
+        $error = "Photo upload failed. Please try again.";
     }
 
     if($uploadFailed !== 1){
-        $user_id = $_SESSION['user_id'];
-        $statement = "INSERT INTO baladireports.report (title, description, location, image_url, status, admin_note, created_at, user_id, category_id) VALUES ('$title', '$description', '$location', '$photoUrl', 'Pending', NULL, CURRENT_TIMESTAMP, $user_id, $category);";
+        $user_id = (int)$_SESSION['user_id'];
+        $escapedPhotoUrl = mysqli_real_escape_string($con, $photoUrl);
+        $statement = "INSERT INTO baladireports.report (title, description, location, image_url, status, admin_note, created_at, user_id, category_id) VALUES ('$title', '$description', '$location', '$escapedPhotoUrl', 'Pending', NULL, CURRENT_TIMESTAMP, $user_id, $category);";
         $result = mysqli_query($con, $statement);
 
         if($result){
@@ -79,6 +160,7 @@ if(isset($_POST['submit'])){
             <p class="appTitle">Baladi<span>Reports</span></p>
         </a>
         <nav>
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a href="myreports.php">My Reports</a>
             <a style="font-weight: bold;" href="">Submit Report</a>
@@ -89,6 +171,7 @@ if(isset($_POST['submit'])){
         </nav>
         <div id="sidenav">
             <img onclick="closeSideNav()" src="./media/x.svg">
+            <span class="nav-greeting">Hi, <?php echo htmlspecialchars($_SESSION["username"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
             <a href="index.php">Home</a>
             <a href="myreports.php">My Reports</a>
             <a style="font-weight: bold;" href="">Submit Report</a>
